@@ -1,5 +1,5 @@
 // src/server/routers/follow.ts
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { router, protectedProcedure, publicProcedure } from '@/server/trpc'
 import { prisma } from '@/server/utils/prisma'
 import type { Profile } from '@prisma/client'

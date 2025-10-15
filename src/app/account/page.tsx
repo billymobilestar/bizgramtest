@@ -1,6 +1,4 @@
 // src/app/account/page.tsx
-import { ensureUser } from '@/server/utils/bootstrapUser'
-import AppHeader from '@/components/AppHeader'
 import ProfileClient from './profileClient'
 
 
@@ -22,9 +20,11 @@ export const metadata = { title: 'Profile • BizGram' }
 export default function AccountPage(){
   return (
     <main>
-
       <div className="p-6 max-w-6xl mx-auto">
-        <ProfileClient />
+        {/* Anchor so /account#experience scrolls into view */}
+        <section id="experience">
+          <ProfileClient />
+        </section>
       </div>
     </main>
   )

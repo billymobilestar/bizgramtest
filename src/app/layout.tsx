@@ -24,9 +24,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
 
             {/* Persistent left sidebar on sm+ */}
-            <div className="flex min-h-dvh">
-              <Sidebar />
-              <main className="flex-1">
+            <div className="min-h-svh sm:grid sm:grid-cols-[280px_1fr]">
+              {/* Sidebar: pinned and inert on sm+ */}
+              <aside className="hidden sm:block sticky top-0 h-svh overflow-hidden overscroll-contain touch-none select-none">
+                <Sidebar />
+              </aside>
+
+              {/* Main: the only scrollable area */}
+              <main className="h-svh overflow-y-auto overscroll-y-contain px-4 py-4 sm:px-6">
                 {children}
               </main>
             </div>

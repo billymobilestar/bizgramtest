@@ -18,6 +18,7 @@ model User {
   notificationMutes  NotificationMute[]
   notificationPref   NotificationPref?
   profile            Profile?
+  dashboards         Dashboard[]
 }
 
 model Profile {
@@ -55,6 +56,7 @@ model Profile {
   Proposal          Proposal[]
   services          Service[]
   areas             ServiceArea[]
+  workExperiences   WorkExperience[]
 }
 
 model Service {
@@ -111,6 +113,7 @@ model Post {
   author          Profile            @relation(fields: [authorProfileId], references: [id])
   assets          PostAsset[]
   collaborators   PostCollaborator[]
+  savedItems      SavedItem[]
 }
 
 model PostAsset {
@@ -163,15 +166,20 @@ model SavedList {
 }
 
 model SavedItem {
-  id        String    @id @default(cuid())
+  id        String   @id @default(cuid())
   listId    String
   postId    String?
   profileId String?
-  createdAt DateTime  @default(now())
-  list      SavedList @relation(fields: [listId], references: [id])
+  opinionId String? // allow saving Discussions (Opinion)
+  createdAt DateTime @default(now())
+
+  list    SavedList @relation(fields: [listId], references: [id])
+  Post    Post?     @relation(fields: [postId], references: [id])
+  Opinion Opinion?  @relation(fields: [opinionId], references: [id])
 
   @@unique([listId, postId], map: "uniq_list_post")
   @@unique([listId, profileId], map: "uniq_list_profile")
+  @@unique([listId, opinionId], map: "uniq_list_opinion")
 }
 
 model Thread {
@@ -357,6 +365,7 @@ enum VerificationLevel {
 enum SavedKind {
   POSTS
   PEOPLE
+  DISCUSSIONS
 }
 
 enum NotificationLevel {
@@ -398,11 +407,17 @@ model Callsheet {
 // --- Dashboards -----------------------------
 
 model Dashboard {
-  id        String   @id @default(cuid())
-  userId    String
-  name      String
-  slug      String   @unique
-  coverUrl  String? // optional cover photo
+  id     String @id @default(cuid())
+  userId String
+  owner  User   @relation(fields: [userId], references: [id])
+
+  name        String
+  slug        String    @unique
+  coverUrl    String?
+  coverFocalX Float     @default(50)
+  coverFocalY Float     @default(50)
+  archivedAt  DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -437,27 +452,87 @@ model DashboardCallsheet {
   @@id([dashboardId, projectId])
 }
 
-model Opinion {
+/**
+ * ------------------------------
+ * Communities (for Discussions)
+ * ------------------------------
+ */
+
+model Community {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Identity
+  slug      String   @unique
+  name      String
+  topic     String?
+  tags      String[] @default([])
+  avatarUrl String?  @db.VarChar(500)
+  coverUrl  String?  @db.VarChar(1000)
+  about     String?
+
+  // Ownership
+  ownerUserId String
+
+  // Relations
+  members CommunityMember[]
+  posts   Opinion[] // discussions in this community
+
+  @@index([ownerUserId])
+}
+
+model CommunityMember {
+  communityId String
+  userId      String
+  role        String   @default("MEMBER")
+  joinedAt    DateTime @default(now())
+
+  community Community @relation(fields: [communityId], references: [id])
+
+  @@id([communityId, userId])
+  @@index([userId])
+}
+
+/**
+ * ------------------------------
+ * Opinions / Discussions
+ * ------------------------------
+ */
+
+model Opinion {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+isDiscussion Boolean @default(false)
   // Kept server-side only, never exposed via API responses:
   authorUserId String // who posted (for moderation/abuse handling)
 
   // Content
-  kind        OpinionKind // 'TEXT' | 'PHOTO' | 'POLL'
-  text        String? // for TEXT or optional caption
+  kind  OpinionKind // 'TEXT' | 'PHOTO' | 'POLL'
+  text  String? // for TEXT or optional caption
+  // Optional metadata
+  title String?
+  link  String?     @db.VarChar(2048)
+  code  String?
+  tags  String[]    @default([])
+
   // If PHOTO: use an assets table or reuse your PostAsset model pattern:
-  assets      OpinionAsset[]
+  assets OpinionAsset[]
+
   // If POLL
   pollOptions OpinionPollOption[]
   pollEndsAt  DateTime?
 
+  // Community link (null = Universe)
+  communityId String?
+  community   Community? @relation(fields: [communityId], references: [id])
+
   // Engagement
-  reactions OpinionReaction[]
-  comments  OpinionComment[]
-  votes     OpinionVote[] // for polls
+  reactions  OpinionReaction[]
+  comments   OpinionComment[]
+  savedItems SavedItem[]
+  votes      OpinionVote[] // for polls
 
   // Aggregates for ranking
   reactionCount Int   @default(0)
@@ -469,6 +544,8 @@ model Opinion {
   // Moderation
   removed Boolean @default(false)
   reason  String?
+
+  @@index([communityId, createdAt])
 }
 
 enum OpinionKind {
@@ -530,4 +607,31 @@ model OpinionComment {
   authorUserId String
   removed      Boolean  @default(false)
   opinion      Opinion  @relation(fields: [opinionId], references: [id], onDelete: Cascade)
+}
+
+/**
+ * ------------------------------
+ * Work Experience
+ * ------------------------------
+ */
+
+model WorkExperience {
+  id        String  @id @default(cuid())
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id])
+
+  role        String
+  company     String
+  location    String?
+  startDate   DateTime
+  endDate     DateTime?
+  current     Boolean   @default(false)
+  description String?
+
+  links String[] @default([]) // external refs/portfolios
+  tags  String[] @default([]) // skills/keywords
+  order Int      @default(0) // manual ordering if you want
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

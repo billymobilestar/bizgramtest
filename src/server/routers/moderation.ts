@@ -1,5 +1,5 @@
 // src/server/routers/moderation.ts
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { router, protectedProcedure } from '@/server/trpc'
 import { prisma } from '@/server/utils/prisma'
 

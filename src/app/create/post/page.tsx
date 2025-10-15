@@ -81,26 +81,41 @@ export default function CreatePostPage() {
         const file = files[i]
         const ext = extFromMime(file.type)
         const filename = `${Date.now()}_${i}_${nanoid(8)}.${ext}`
-        const path = `${FOLDER}/${filename}`
 
-        // Ask our API to sign this exact upload (server returns a short-lived token)
+        // Ask our API to sign this exact upload (server chooses the final path)
         const res = await fetch('/api/storage/signed-upload', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ bucket: BUCKET, path }),
+          body: JSON.stringify({
+            bucket: BUCKET,         // e.g. 'posts' (must exist / will be created if missing by route)
+            folder: FOLDER,         // e.g. 'posts' or 'opinions'
+            filename,               // client-suggested name
+            contentType: file.type, // e.g. 'image/jpeg'
+          }),
         })
         const data = await res.json()
-        if (!res.ok || !data?.token) throw new Error(data?.error || 'Failed to sign upload')
+
+        if (!res.ok || !data?.token || !data?.path) {
+          throw new Error(data?.error || 'Failed to create signed upload URL')
+        }
+
+        // Use the EXACT path returned by the server for the signed upload
+        const signedPath: string = data.path
+        const token: string = data.token
 
         // Upload using Supabase's signed URL token
-        const up = await supabase.storage.from(BUCKET).uploadToSignedUrl(path, data.token, file)
+        const up = await supabase.storage.from(BUCKET).uploadToSignedUrl(signedPath, token, file)
         if (up.error) throw up.error
 
-        // Get a public URL (ensure the bucket is public or serves via RLS/CDN as you prefer)
-        const pub = supabase.storage.from(BUCKET).getPublicUrl(path)
-        if (!pub.data?.publicUrl) throw new Error('Could not get public URL')
+        // Prefer the server-returned publicUrl; if missing, compute from the same path
+        const publicUrl: string =
+          data.publicUrl ||
+          supabase.storage.from(BUCKET).getPublicUrl(signedPath).data?.publicUrl ||
+          ''
 
-        uploaded.push({ url: pub.data.publicUrl, altText: null, order: i })
+        if (!publicUrl) throw new Error('Could not resolve public URL after upload')
+
+        uploaded.push({ url: publicUrl, altText: null, order: i })
       }
 
       // 2) Create the post with those uploaded URLs

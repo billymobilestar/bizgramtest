@@ -18,6 +18,8 @@ import { notificationRouter } from './notification'
 import { callsheetRouter } from '../../app/projects/callsheet'
 import { dashboardRouter } from './dashboard'
 import { opinionsRouter } from './opinions'
+import { experienceRouter } from './experience'
+import { discussionsRouter } from './discussions'
 
 
 export const appRouter = router({
@@ -39,6 +41,8 @@ opinions: opinionsRouter,
   post: postRouter,
   social: socialRouter,
   feed: feedRouter,
+    experience: experienceRouter,
+discussions: discussionsRouter,
   search: searchRouter,   // ← must be here
 })
 

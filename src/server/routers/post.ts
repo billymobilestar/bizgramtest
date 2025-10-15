@@ -1,6 +1,6 @@
 import { prisma } from '@/server/utils/prisma'
 import { ensureDbUser } from '../../server/utils/ensureDbUser'
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { router, publicProcedure, protectedProcedure } from '@/server/trpc'
 import { TRPCError } from '@trpc/server'
 import type { Prisma } from '@prisma/client'

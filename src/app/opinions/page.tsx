@@ -1,5 +1,5 @@
 // src/app/opinions/page.tsx
-import Client from './client'
+import Client from '././client'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0

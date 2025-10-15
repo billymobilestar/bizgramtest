@@ -4,7 +4,6 @@ import PostModal from '@/app/components/PostModal'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
-// --- Message shapes ---
 export type MsgPost = {
   id: string
   kind: 'post'
@@ -44,27 +43,30 @@ export default function MessageItem({
 }: {
   msg: MsgPost | MsgText | MsgImage
   isMe: boolean
-  /** Optional map to resolve names from ids */
   participants?: Record<string, Participant>
 }) {
   const [open, setOpen] = useState<string | null>(null)
 
-  // Resolve a human name for the sender
   const senderName = useMemo(() => {
     if (isMe) return 'You'
     const p = participants?.[msg.fromUserId]
     return p?.displayName ?? `User ${msg.fromUserId.slice(0, 6)}`
   }, [isMe, msg.fromUserId, participants])
 
-  // helper: linkify plain text
   function linkify(text: string) {
-    const urlRe = /(https?:\/\/[^\s]+|www\.[^\s]+)/gi
+    const urlRe = /(https?:\/\/[^\\s]+|www\\.[^\\s]+)/gi
     const parts = text.split(urlRe)
     return parts.map((part, i) => {
       if (urlRe.test(part)) {
         const href = part.startsWith('http') ? part : `https://${part}`
         return (
-          <Link key={i} href={href} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-80 break-words">
+          <Link
+            key={i}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:opacity-80 break-words"
+          >
             {part}
           </Link>
         )
@@ -80,11 +82,10 @@ export default function MessageItem({
       <div className={isMe ? 'ml-auto max-w-[280px]' : 'max-w-[280px]'}>
         <div className="mb-1 text-xs text-neutral-500">{senderName}</div>
         <div
-          className={`rounded-xl border overflow-hidden cursor-pointer ${isMe ? '' : ''}`}
+          className={`rounded-xl overflow-hidden cursor-pointer hover:shadow-sm transition`}
           onClick={() => setOpen(p.id)}
           title="Open post"
         >
-          {/* image preview */}
           {p.assetUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.assetUrl} alt="" className="w-full aspect-square object-cover" />
@@ -93,18 +94,14 @@ export default function MessageItem({
               Post
             </div>
           )}
-          {/* meta */}
           <div className="p-2 text-sm">
             <div className="font-medium">
               {p.author ? `${p.author.displayName} @${p.author.handle}` : 'Post'}
             </div>
-            {p.caption && (
-              <div className="text-gray-600 line-clamp-2">{p.caption}</div>
-            )}
+            {p.caption && <div className="text-gray-600 line-clamp-2">{p.caption}</div>}
           </div>
         </div>
 
-        {/* modal */}
         {open && <PostModal openId={open} onClose={() => setOpen(null)} />}
       </div>
     )
@@ -119,7 +116,7 @@ export default function MessageItem({
           href={(msg as MsgImage).url}
           target="_blank"
           rel="noopener noreferrer"
-          className={`block overflow-hidden rounded-2xl border ${isMe ? '' : ''}`}
+          className="block overflow-hidden rounded-2xl hover:shadow-sm transition"
           title="Open image"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -137,7 +134,7 @@ export default function MessageItem({
   return (
     <div className={isMe ? 'ml-auto max-w-[70%]' : 'max-w-[70%]'}>
       <div className="mb-1 text-xs text-neutral-500">{senderName}</div>
-      <div className={`rounded-2xl px-3 py-2 border ${isMe ? 'bg-gray-50' : 'bg-white'}`}>
+      <div className={`rounded-2xl px-3 py-2 ${isMe ? 'bg-neutral-100' : 'bg-white'} shadow-[0_1px_2px_rgba(0,0,0,0.04)]`}>
         {linkify((msg as MsgText).text)}
       </div>
     </div>

@@ -61,6 +61,31 @@ export async function bootstrapUser() {
         bio: null,
       },
     })
+  } else {
+    // Keep profile data fresh from Clerk (especially avatar)
+    const nextAvatar = user.imageUrl ?? null
+    const updates: Record<string, unknown> = {}
+
+    if (profile.avatarUrl !== nextAvatar) {
+      updates.avatarUrl = nextAvatar
+    }
+
+    // Backfill display name if still a placeholder
+    if (!profile.displayName || profile.displayName === 'New user') {
+      const dn = [user.firstName, user.lastName].filter(Boolean).join(' ') ||
+        user.username ||
+        emailLocal(primaryEmail) ||
+        profile.displayName ||
+        'New user'
+      updates.displayName = dn
+    }
+
+    if (Object.keys(updates).length) {
+      profile = await prisma.profile.update({
+        where: { userId: user.id },
+        data: updates,
+      })
+    }
   }
 
   return { ok: true as const, profile }

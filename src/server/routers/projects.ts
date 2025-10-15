@@ -1,5 +1,5 @@
 // src/server/routers/projects.ts
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { router, protectedProcedure } from '@/server/trpc'
 import { prisma } from '@/server/utils/prisma'
 import { TRPCError } from '@trpc/server'

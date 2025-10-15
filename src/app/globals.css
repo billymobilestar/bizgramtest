@@ -1,16 +1,84 @@
 @import "tailwindcss";
 
-/* your custom tokens/utilities can stay below */
-html, body { background: #fafafa; color: #0b0b0c; }
+/* Base -------------------------------------------------- */
+html, body {
 
-.container-page { max-width: 72rem; margin-left:auto; margin-right:auto; padding: 0 1rem; }
+  background: #fafafa;
+  color: #0b0b0c;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Avoid iOS text auto-zoom on orientation changes */
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;         /* modern browsers (incl. iOS 16+) */
+  overscroll-behavior-y: none;
+  height: 100%;
+}
 
-.card { background:#fff; border:1px solid #e5e7eb; border-radius:1rem; box-shadow:0 8px 24px rgba(0,0,0,.08); transition: box-shadow .2s; }
-.card:hover { box-shadow:0 12px 28px rgba(0,0,0,.12); }
+/* Layout helpers ---------------------------------------- */
+.container-page {
+  max-width: 72rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 1rem;
+}
 
-.btn { display:inline-flex; align-items:center; justify-content:center; border-radius:.75rem; border:1px solid #d1d5db; font-size:.875rem; font-weight:500; padding:.5rem .75rem; transition:background-color .15s; }
+/* Make scroll areas behave nicely without chaining */
+.scroll-container {
+  height: 100svh;               /* small viewport height for mobile chrome */
+  overflow-y: auto;
+  overscroll-behavior: contain; /* no scroll shoot-through */
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Lock body scroll when drawers/modals are open */
+.no-scroll { overflow: hidden !important; }
+
+/* Sidebar should feel inert when pinned */
+.sidebar-locked {
+  position: sticky; top: 0; height: 100svh;
+  overflow: hidden; overscroll-behavior: contain;
+  touch-action: none; user-select: none;
+}
+
+/* Cards -------------------------------------------------- */
+.card {
+  background: #fff;
+  /* removed border for cleaner look */
+  border: none;
+  border-radius: 1rem;
+  /* soft, natural shadow */
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  transition: box-shadow .2s ease, transform .15s ease;
+}
+.card:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.10);
+}
+
+/* Extra-light option for tighter UIs */
+.shadow-soft { box-shadow: 0 4px 12px rgba(0,0,0,.05); }
+
+/* Buttons ------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: .75rem;
+  border: 1px solid #d1d5db;
+  font-size: .875rem;
+  font-weight: 500;
+  padding: .5rem .75rem;
+  transition: background-color .15s ease, box-shadow .15s ease;
+  touch-action: manipulation; /* reduce double-tap zoom behavior */
+}
 .btn-primary { background:#1f6feb; color:#fff; border-color:transparent; }
 .btn-primary:hover { background:#1558c7; }
 .btn-outline { background:#fff; }
 .btn-outline:hover { background:#f9fafb; }
 
+/* Media defaults ---------------------------------------- */
+img { display: block; max-width: 100%; height: auto; }
+
+/* Motion & accessibility -------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}

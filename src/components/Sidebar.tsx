@@ -54,8 +54,8 @@ export default function Sidebar() {
     { href: '/search', label: 'Discover', icon: Compass },
     { href: '/directory', label: 'Directory', icon: Smile }, // or /directory if you prefer
     { href: '/dashboards', label: 'Dashboard', icon: Smile }, // or /directory if you prefer
-        { href: '/opinions', label: 'Opinions', icon: Lollipop }, // or /directory if you prefer
-
+    { href: '/opinions', label: 'Opinions', icon: Lollipop }, // or /directory if you prefer
+    { href: '/discussions', label: 'Discussions', icon: MessageSquare },
     { href: '/messages', label: 'Messages', icon: MessageSquare },
     //{ href: '/projects', label: 'Projects', icon: Folder },
     { href: '/saved', label: 'Saved', icon: Bookmark },

@@ -2,15 +2,16 @@
 'use client'
 
 import PostModal from '@/app/components/PostModal'
+import ExperienceSection from '@/components/profile/ExperienceSection'
 
 import { useMemo, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { api } from '@/app/providers'
 import { useUser } from '@clerk/nextjs'
-import { Grid, Users, Heart, Bookmark, Settings, Pencil, Filter, ChevronDown } from 'lucide-react'
+import { Grid, Users, Heart, Bookmark, Settings, Pencil, Filter, ChevronDown, Briefcase } from 'lucide-react'
 import PostCard from '@/components/PostCard'
 
-type Tab = 'mine' | 'following' | 'liked' | 'saved'
+type Tab = 'mine' | 'following' | 'liked' | 'saved' | 'work'
 type Media = 'all' | 'images' | 'videos'
 
 export default function ProfileClient() {
@@ -28,6 +29,7 @@ export default function ProfileClient() {
 
   const me = api.profile.me.useQuery()
 
+
   const counts = api.follow.counts.useQuery(
     me.data ? { profileId: me.data.id } : (undefined as any),
     { enabled: !!me.data?.id }
@@ -43,8 +45,9 @@ export default function ProfileClient() {
   // ---- Feeds ----
   const byMe = api.feed.byAuthor.useInfiniteQuery(
     me.data ? { profileId: me.data.id, limit: 18, media } : (undefined as any),
-    { enabled: tab === 'mine' && !!me.data?.id, getNextPageParam: (last) => last.nextCursor ?? undefined }
+    { enabled: !!me.data?.id, getNextPageParam: (last) => last.nextCursor ?? undefined }
   )
+
 
   const following = api.feed.followingOnly.useInfiniteQuery(
     { limit: 24, media },
@@ -72,6 +75,7 @@ export default function ProfileClient() {
     [liked.data]
   )
 
+
   // ---- Header computed fields ----
   const professionsText = useMemo(() => {
     const d = me.data
@@ -88,7 +92,7 @@ export default function ProfileClient() {
   const accountTypeLabel = me.data?.accountType === 'COMPANY' ? 'Company' : 'Personal'
 
   return (
-    <div className="space-y-6">
+    <div className="relative z-[2] space-y-6">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
@@ -143,12 +147,14 @@ export default function ProfileClient() {
         </div>
       </div>
 
+
       {/* Tabs (icons only) */}
       <div className="flex items-center gap-2 border-b pb-2">
         <TabIcon icon={<Grid size={18} />} active={tab === 'mine'} onClick={() => setTab('mine')} title="Your posts" />
         <TabIcon icon={<Users size={18} />} active={tab === 'following'} onClick={() => setTab('following')} title="Following" />
         <TabIcon icon={<Heart size={18} />} active={tab === 'liked'} onClick={() => setTab('liked')} title="Liked" />
         <TabIcon icon={<Bookmark size={18} />} active={tab === 'saved'} onClick={() => setTab('saved')} title="Saved lists" />
+        <TabIcon icon={<Briefcase size={18} />} active={tab === 'work'} onClick={() => setTab('work')} title="Work experience" />
       </div>
 
       {/* Active tab body */}
@@ -229,6 +235,21 @@ export default function ProfileClient() {
               </div>
             )}
           </div>
+        )}
+
+        {/* Work */}
+        {tab === 'work' && me.data?.handle && (
+          <section id="experience" className="pt-2 space-y-2">
+            <div className="flex justify-end mb-2">
+              <Link
+                href="/account/experience"
+                className="text-sm rounded-md bg-black text-white px-2.5 py-1.5 hover:opacity-90"
+              >
+                Add experience
+              </Link>
+            </div>
+            <ExperienceSection handle={me.data.handle} />
+          </section>
         )}
 
         {/* Floating sort button */}

@@ -1,5 +1,5 @@
 // src/server/routers/search.ts
-import { z } from 'zod'
+import { z } from '@/lib/zod'
 import { router, publicProcedure } from '@/server/trpc'
 import { prisma } from '@/server/utils/prisma'
 

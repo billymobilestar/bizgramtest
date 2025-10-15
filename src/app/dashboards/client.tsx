@@ -7,7 +7,7 @@ export default function Client() {
   const items = data ?? []
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8 py-6">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-1 py-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">Dashboards</h1>

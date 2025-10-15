@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '@/app/providers'
 import Link from 'next/link'
 import { MessageSquare, Bookmark } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 type Mode = 'PEOPLE' | 'BUSINESS'
 
@@ -42,6 +43,7 @@ export default function Client() {
   const [cursor, setCursor] = useState<string | null>(null)
   const [items, setItems] = useState<any[]>([])
   const accountType = mode === 'BUSINESS' ? 'COMPANY' : 'PERSONAL'
+  const router = useRouter()
 
   const query = api.directory.profiles.useQuery(
     {
@@ -183,8 +185,36 @@ export default function Client() {
         <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
           {items.map((pr: any) => {
             const markedNow = marked.has(pr.id)
+            const destUrl: string = pr?.handle ? `/u/${pr.handle}` : `/profile/${pr.id}`
+
+            const avatarSrc: string | null =
+              pr?.avatarUrl ||
+              pr?.user?.imageUrl ||
+              pr?.user?.profileImageUrl ||
+              pr?.clerkImageUrl ||
+              pr?.author?.avatarUrl ||
+              pr?.avatar?.url ||
+              pr?.photoUrl ||
+              (Array.isArray(pr?.images) && pr.images[0]?.url) ||
+              null
+
+            const displayName: string = pr.displayName || pr.handle || 'User'
+            const initials: string = ((displayName.match(/\b\w/g) || []).slice(0, 2).join('') || 'U').toUpperCase()
+
+            const goProfile = () => router.push(destUrl)
+            const onKey = (e: React.KeyboardEvent) => {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goProfile() }
+            }
             return (
-              <li key={pr.id} className="relative rounded-2xl bg-white overflow-hidden shadow-[0_6px_20px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.10)] transition">
+              <li
+                key={pr.id}
+                role="button"
+                tabIndex={0}
+                onClick={goProfile}
+                onKeyDown={onKey}
+                aria-label={`Open profile ${displayName}`}
+                className="relative rounded-2xl bg-white overflow-hidden shadow-[0_6px_20px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.10)] transition cursor-pointer"
+              >
                 {/* Floating mark toggle */}
                 <button
                   type="button"
@@ -207,26 +237,38 @@ export default function Client() {
                   <span className="sr-only">{markedNow ? 'Unselect' : 'Select'}</span>
                 </button>
 
-                {/* Hero with large image + centered name */}
+                {/* Hero: full-bleed cover when avatar exists, otherwise initials */}
                 <div className="relative aspect-[4/3] bg-neutral-100">
-                  {pr.avatarUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={pr.avatarUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                  )}
-                  <div className="absolute inset-x-0 top-3 flex flex-col items-center">
-                    <div className="text-lg font-semibold tracking-tight text-neutral-900 drop-shadow-sm">
-                      {pr.displayName}
+                  {avatarSrc ? (
+                    <>
+                      {/* full cover photo */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={avatarSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                      {/* subtle gradient for legibility */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
+                      {/* name over photo */}
+                      <div className="absolute left-3 bottom-3">
+                        <div className="text-white text-base md:text-lg font-semibold drop-shadow">
+                          {displayName}
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="text-xl md:text-2xl font-semibold text-neutral-700">{initials}</span>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Footer content */}
                 <div className="p-3 md:p-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-200 shrink-0">
-                      {pr.avatarUrl && (
+                    <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-200 shrink-0 flex items-center justify-center ring-1 ring-black/5">
+                      {avatarSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={pr.avatarUrl} alt="" className="w-full h-full object-cover" />
+                        <img src={avatarSrc} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-[10px] font-medium text-neutral-600">{initials}</span>
                       )}
                     </div>
                     <div className="min-w-0 text-[13px] leading-tight">
@@ -246,11 +288,14 @@ export default function Client() {
                   </div>
 
                   <div className="mt-3 flex items-center gap-2">
-                    <FollowButton profileId={pr.id} />
+                    <span onClick={(e)=> e.stopPropagation()}>
+                      <FollowButton profileId={pr.id} />
+                    </span>
                     <span className="ml-auto" />
                     <Link
                       href="/messages"
                       aria-label="Message"
+                      onClick={(e)=> e.stopPropagation()}
                       className="inline-flex items-center justify-center rounded-full border hover:bg-neutral-50 w-8 h-8"
                     >
                       <MessageSquare className="h-4 w-4" />

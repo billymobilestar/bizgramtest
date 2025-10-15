@@ -5,6 +5,7 @@ import { createTRPCContext } from '@/server/context'
 
 export const runtime = 'nodejs' // keep Node to avoid any Edge/cookie oddities
 export const dynamic = 'force-dynamic'
+
 const handler = (req: Request) => {
   return fetchRequestHandler({
     endpoint: '/api/trpc',
